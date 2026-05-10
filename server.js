@@ -8,10 +8,12 @@ const jwt = require("jsonwebtoken");
 const path = require("path");
 const crypto = require("crypto");
 
+require('dotenv').config();
+
 const { User, Room, Message } = require("./models/User");
 
 const JWT_SECRET = process.env.JWT_SECRET || "chatapp_secret_key_2024";
-const MONGO_URI = process.env.MONGO_URI || "mongodb+srv://prajapatikunj314_db_user:rWKcer73G979gqfj@cluster0.ss1hbn6.mongodb.net/chatapp?retryWrites=true&w=majority";
+const MONGO_URI = process.env.MONGO_URI || "mongodb://localhost:27017/chatapp";
 
 app.use(express.json());
 app.use(express.static(__dirname));

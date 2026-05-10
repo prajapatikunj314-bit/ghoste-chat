@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ghoste Chat - Rooms</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #050510;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 70% 50% at 10% 10%, rgba(99,102,241,0.15) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 90% 90%, rgba(168,85,247,0.12) 0%, transparent 60%);
+    }
+
+    .grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(99,102,241,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(99,102,241,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      z-index: 0;
+    }
+
+    /* Top Nav */
+    nav {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 32px;
+      background: rgba(5,5,16,0.8);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      backdrop-filter: blur(20px);
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-logo-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #6366f1, #a855f7);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 4px 16px rgba(99,102,241,0.4);
+    }
+
+    .nav-logo span {
+      font-size: 18px;
+      font-weight: 900;
+      color: white;
+      letter-spacing: 2px;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(99,102,241,0.12);
+      border: 1px solid rgba(99,102,241,0.25);
+      padding: 8px 16px;
+      border-radius: 50px;
+      color: white;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .user-chip .avatar {
+      width: 26px;
+      height: 26px;
+      background: linear-gradient(135deg, #6366f1, #a855f7);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+
+    .logout-btn {
+      background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.2);
+      color: #fca5a5;
+      padding: 8px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.2s;
+    }
+
+    .logout-btn:hover { background: rgba(239,68,68,0.2); }
+
+    /* Main content */
+    .main {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .page-title {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .page-title h2 {
+      font-size: 36px;
+      font-weight: 900;
+      color: white;
+      letter-spacing: 2px;
+    }
+
+    .page-title h2 span {
+      background: linear-gradient(135deg, #6366f1, #a855f7, #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .page-title p {
+      color: rgba(255,255,255,0.3);
+      font-size: 14px;
+      margin-top: 8px;
+    }
+
+    .cards-wrap {
+      width: 100%;
+      max-width: 860px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 24px;
+      padding: 32px;
+      backdrop-filter: blur(30px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.5), 0 0 40px rgba(99,102,241,0.1);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .card-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .card-icon.create { background: linear-gradient(135deg, #6366f1, #a855f7); box-shadow: 0 6px 20px rgba(99,102,241,0.4); }
+    .card-icon.join { background: linear-gradient(135deg, #06b6d4, #3b82f6); box-shadow: 0 6px 20px rgba(6,182,212,0.4); }
+
+    .card-header-text h3 {
+      font-size: 18px;
+      font-weight: 800;
+      color: white;
+    }
+
+    .card-header-text p {
+      color: rgba(255,255,255,0.35);
+      font-size: 12px;
+      margin-top: 3px;
+    }
+
+    .form-group { margin-bottom: 16px; }
+
+    label {
+      display: block;
+      color: rgba(255,255,255,0.4);
+      font-size: 11px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+
+    .input-wrap { position: relative; }
+
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 15px;
+      opacity: 0.4;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px 16px 13px 42px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      color: white;
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: all 0.25s;
+    }
+
+    input:focus {
+      border-color: rgba(99,102,241,0.5);
+      background: rgba(99,102,241,0.07);
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+    }
+
+    input::placeholder { color: rgba(255,255,255,0.18); }
+
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: all 0.25s;
+      letter-spacing: 0.5px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1, #a855f7);
+      box-shadow: 0 4px 20px rgba(99,102,241,0.4);
+    }
+
+    .btn-cyan {
+      background: linear-gradient(135deg, #06b6d4, #3b82f6);
+      box-shadow: 0 4px 20px rgba(6,182,212,0.35);
+    }
+
+    .btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+    .btn:active { transform: translateY(0); }
+
+    .code-display {
+      background: rgba(99,102,241,0.08);
+      border: 1px dashed rgba(99,102,241,0.35);
+      padding: 20px;
+      border-radius: 16px;
+      text-align: center;
+      margin-top: 16px;
+      display: none;
+    }
+
+    .code-display.show { display: block; }
+
+    .code-display p {
+      color: rgba(255,255,255,0.4);
+      font-size: 11px;
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .code-display .code {
+      font-size: 36px;
+      font-weight: 900;
+      color: #a855f7;
+      letter-spacing: 8px;
+      font-family: 'Courier New', monospace;
+      text-shadow: 0 0 20px rgba(168,85,247,0.5);
+    }
+
+    .msg-box {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 500;
+      display: none;
+    }
+
+    .msg-box.error { background: rgba(239,68,68,0.1); color: #fca5a5; border: 1px solid rgba(239,68,68,0.2); }
+    .msg-box.success { background: rgba(34,197,94,0.1); color: #86efac; border: 1px solid rgba(34,197,94,0.2); }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 20px 0;
+      color: rgba(255,255,255,0.15);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(255,255,255,0.07);
+    }
+
+    @media (max-width: 640px) {
+      .cards-grid { grid-template-columns: 1fr; }
+      .page-title h2 { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg"></div>
+<div class="grid"></div>
+
+<nav>
+  <div class="nav-logo">
+    <div class="nav-logo-icon">👻</div>
+    <span>GHOSTE CHAT</span>
+  </div>
+  <div class="nav-right">
+    <div class="user-chip">
+      <div class="avatar">🎮</div>
+      <span id="navUsername">Player</span>
+    </div>
+    <button class="logout-btn" onclick="logout()">Sign Out</button>
+  </div>
+</nav>
+
+<div class="main">
+  <div class="cards-wrap">
+    <div class="page-title">
+      <h2>Choose Your <span>Arena</span></h2>
+      <p>Create a private room or join an existing one with a code</p>
+    </div>
+
+    <div class="cards-grid">
+      <!-- Create Room -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon create">🎮</div>
+          <div class="card-header-text">
+            <h3>Create Room</h3>
+            <p>Start a new private chat room</p>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Room Name</label>
+          <div class="input-wrap">
+            <span class="input-icon">🏠</span>
+            <input type="text" id="roomName" placeholder="Enter room name">
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="createRoom()">🚀 Create Room</button>
+
+        <div class="code-display" id="codeDisplay">
+          <p>Share this code</p>
+          <div class="code" id="roomCode">------</div>
+          <button class="btn btn-primary" style="margin-top:16px;" onclick="joinCreatedRoom()">Enter Room →</button>
+        </div>
+
+        <div class="msg-box" id="msgBox1"></div>
+      </div>
+
+      <!-- Join Room -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon join">🔗</div>
+          <div class="card-header-text">
+            <h3>Join Room</h3>
+            <p>Enter a 6-digit room code</p>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Room Code</label>
+          <div class="input-wrap">
+            <span class="input-icon">🔑</span>
+            <input type="text" id="joinCode" placeholder="Enter 6-digit code" maxlength="6" style="letter-spacing:4px; font-size:18px; font-weight:700;">
+          </div>
+        </div>
+
+        <button class="btn btn-cyan" onclick="joinRoom()">🎯 Join Room</button>
+
+        <div class="msg-box" id="msgBox2"></div>
+
+        <div class="divider">OR</div>
+
+        <button class="btn" style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.08);" onclick="logout()">← Back to Login</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const username = localStorage.getItem("username");
+  if(!username) window.location.href = "/";
+  document.getElementById("navUsername").textContent = username;
+
+  function showMsg(boxId, msg, type) {
+    const box = document.getElementById(boxId);
+    box.textContent = msg;
+    box.className = "msg-box " + type;
+    box.style.display = "block";
+  }
+
+  async function createRoom() {
+    const name = document.getElementById("roomName").value.trim();
+    if(!name) return showMsg("msgBox1", "Room name is required!", "error");
+    const res = await fetch("/create-room", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({name, owner:username}) });
+    const data = await res.json();
+    if(data.success) {
+      document.getElementById("roomCode").textContent = data.code;
+      document.getElementById("codeDisplay").classList.add("show");
+      localStorage.setItem("currentRoom", data.code);
+      showMsg("msgBox1", "Room created! Share the code 🎉", "success");
+    } else showMsg("msgBox1", data.msg, "error");
+  }
+
+  function joinCreatedRoom() {
+    window.location.href = "/chat";
+  }
+
+  async function joinRoom() {
+    const code = document.getElementById("joinCode").value.trim();
+    if(!code || code.length !== 6) return showMsg("msgBox2", "Enter a valid 6-digit code!", "error");
+    const res = await fetch("/join-room", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({code}) });
+    const data = await res.json();
+    if(data.success) {
+      localStorage.setItem("currentRoom", code);
+      showMsg("msgBox2", "Joining room... 🚀", "success");
+      setTimeout(() => window.location.href = "/chat", 700);
+    } else showMsg("msgBox2", data.msg, "error");
+  }
+
+  function logout() {
+    localStorage.clear();
+    window.location.href = "/";
+  }
+</script>
+</body>
+</html>

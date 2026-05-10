@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ghoste Chat - Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #0a0a0f; min-height: 100vh; overflow-x: hidden; }
+    .bg { position: fixed; inset: 0; z-index: 0; background: radial-gradient(ellipse 60% 40% at 20% 20%, rgba(139,92,246,0.15) 0%, transparent 50%), radial-gradient(ellipse 50% 40% at 80% 80%, rgba(236,72,153,0.12) 0%, transparent 50%); }
+    .grid { position: fixed; inset: 0; background-image: linear-gradient(rgba(139,92,246,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(139,92,246,0.05) 1px, transparent 1px); background-size: 50px 50px; z-index: 0; animation: gridMove 20s linear infinite; }
+    @keyframes gridMove { 0% { transform: translate(0,0); } 100% { transform: translate(50px,50px); } }
+    header { position: relative; z-index: 10; display: flex; align-items: center; justify-content: space-between; padding: 20px 40px; background: rgba(10,10,15,0.85); border-bottom: 1px solid rgba(139,92,246,0.2); backdrop-filter: blur(20px); }
+    .logo { display: flex; align-items: center; gap: 12px; font-family: 'Creepster', cursive; font-size: 28px; color: #fff; text-shadow: 0 0 20px rgba(139,92,246,0.8); }
+    .logo-icon { font-size: 32px; animation: float 3s ease-in-out infinite; }
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    .nav-menu { display: flex; align-items: center; gap: 16px; }
+    .settings-btn { width: 44px; height: 44px; background: rgba(236,72,153,0.1); border: 1px solid rgba(236,72,153,0.3); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; transition: all 0.3s; }
+    .settings-btn:hover { background: rgba(236,72,153,0.2); transform: rotate(90deg); }
+
+    /* Overlay */
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 99; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+    .overlay.show { opacity: 1; pointer-events: all; }
+
+    /* Settings Sidebar */
+    .settings-sidebar { position: fixed; top: 0; right: -380px; width: 380px; height: 100vh; background: rgba(10,10,15,0.98); border-left: 1px solid rgba(139,92,246,0.3); backdrop-filter: blur(30px); z-index: 100; transition: right 0.4s cubic-bezier(0.68,-0.55,0.265,1.55); overflow-y: auto; }
+    .settings-sidebar.open { right: 0; }
+    .settings-sidebar::-webkit-scrollbar { width: 3px; }
+    .settings-sidebar::-webkit-scrollbar-thumb { background: rgba(139,92,246,0.3); border-radius: 2px; }
+    .settings-header { display: flex; align-items: center; justify-content: space-between; padding: 24px 24px 16px; border-bottom: 1px solid rgba(255,255,255,0.06); position: sticky; top: 0; background: rgba(10,10,15,0.98); z-index: 1; }
+    .settings-header h3 { color: #fff; font-size: 20px; font-weight: 700; }
+    .close-btn { width: 36px; height: 36px; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #fca5a5; font-size: 18px; transition: all 0.3s; }
+    .close-btn:hover { background: rgba(239,68,68,0.2); transform: rotate(90deg); }
+    .settings-body { padding: 16px 24px 24px; }
+    .settings-section { margin-bottom: 20px; }
+    .settings-section-title { font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.25); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 10px; padding-left: 4px; }
+    .settings-option { padding: 14px 16px; background: rgba(139,92,246,0.05); border: 1px solid rgba(139,92,246,0.15); border-radius: 12px; margin-bottom: 8px; cursor: pointer; transition: all 0.25s; display: flex; align-items: center; gap: 12px; color: #c4b5fd; font-weight: 600; font-size: 14px; }
+    .settings-option:hover { background: rgba(139,92,246,0.12); border-color: rgba(139,92,246,0.35); transform: translateX(-3px); }
+    .settings-option .icon { font-size: 18px; width: 24px; text-align: center; }
+    .settings-option .label { flex: 1; }
+    .settings-option .arrow { color: rgba(255,255,255,0.2); font-size: 12px; }
+    .settings-option.logout { background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.2); color: #fca5a5; }
+    .settings-option.logout:hover { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.4); }
+    .user-profile-card { background: linear-gradient(135deg, rgba(139,92,246,0.15), rgba(236,72,153,0.1)); border: 1px solid rgba(139,92,246,0.25); border-radius: 16px; padding: 20px; margin-bottom: 20px; display: flex; align-items: center; gap: 14px; }
+    .profile-avatar { width: 52px; height: 52px; background: linear-gradient(135deg, #6366f1, #a855f7); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; color: white; flex-shrink: 0; }
+    .profile-info .name { color: white; font-size: 16px; font-weight: 700; }
+    .profile-info .sub { color: rgba(255,255,255,0.35); font-size: 12px; margin-top: 3px; }
+
+    /* Main Content */
+    .main-content { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; min-height: calc(100vh - 84px); padding: 40px; }
+    .welcome-container { text-align: center; max-width: 900px; width: 100%; }
+    .welcome-title { font-family: 'Creepster', cursive; font-size: 64px; color: #fff; margin-bottom: 16px; text-shadow: 0 0 30px rgba(139,92,246,0.8), 0 0 60px rgba(236,72,153,0.6); animation: glow 2s ease-in-out infinite alternate; }
+    @keyframes glow { from { text-shadow: 0 0 30px rgba(139,92,246,0.8), 0 0 60px rgba(236,72,153,0.6); } to { text-shadow: 0 0 40px rgba(139,92,246,1), 0 0 80px rgba(236,72,153,0.8); } }
+    .welcome-subtitle { font-size: 18px; color: #c4b5fd; font-weight: 500; margin-bottom: 50px; opacity: 0; animation: fadeInUp 1s ease-out 0.5s forwards; }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Action Cards */
+    .action-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; max-width: 700px; margin: 0 auto; opacity: 0; animation: fadeInUp 1s ease-out 0.8s forwards; }
+    .action-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 24px; padding: 32px; cursor: pointer; transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1); position: relative; overflow: hidden; }
+    .action-card::before { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 0.3s; border-radius: 24px; }
+    .action-card.create::before { background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(168,85,247,0.1)); }
+    .action-card.join::before { background: linear-gradient(135deg, rgba(6,182,212,0.15), rgba(59,130,246,0.1)); }
+    .action-card:hover::before { opacity: 1; }
+    .action-card:hover { transform: translateY(-8px) scale(1.02); border-color: rgba(139,92,246,0.4); box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 40px rgba(99,102,241,0.15); }
+    .action-card.join:hover { border-color: rgba(6,182,212,0.4); box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 40px rgba(6,182,212,0.15); }
+    .card-icon-big { font-size: 48px; margin-bottom: 16px; display: block; animation: iconFloat 3s ease-in-out infinite; }
+    .action-card.join .card-icon-big { animation-delay: 1s; }
+    @keyframes iconFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    .card-title { font-size: 22px; font-weight: 800; color: white; margin-bottom: 8px; }
+    .card-desc { font-size: 13px; color: rgba(255,255,255,0.4); line-height: 1.5; }
+    .card-badge { display: inline-block; margin-top: 16px; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+    .action-card.create .card-badge { background: rgba(99,102,241,0.15); color: #a5b4fc; border: 1px solid rgba(99,102,241,0.3); }
+    .action-card.join .card-badge { background: rgba(6,182,212,0.15); color: #67e8f9; border: 1px solid rgba(6,182,212,0.3); }
+
+    /* Modal */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s; backdrop-filter: blur(8px); }
+    .modal-overlay.show { opacity: 1; pointer-events: all; }
+    .modal { background: rgba(10,10,20,0.95); border: 1px solid rgba(139,92,246,0.3); border-radius: 24px; padding: 32px; width: 420px; max-width: 95vw; transform: scale(0.9) translateY(20px); transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1); box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 0 60px rgba(99,102,241,0.1); }
+    .modal-overlay.show .modal { transform: scale(1) translateY(0); }
+    .modal h3 { color: white; font-size: 20px; font-weight: 800; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+    .modal-input { width: 100%; padding: 13px 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; color: white; font-size: 15px; font-family: 'Inter', sans-serif; outline: none; transition: all 0.25s; margin-bottom: 16px; }
+    .modal-input:focus { border-color: rgba(99,102,241,0.5); background: rgba(99,102,241,0.08); box-shadow: 0 0 0 3px rgba(99,102,241,0.1); }
+    .modal-input::placeholder { color: rgba(255,255,255,0.2); }
+    .modal-btns { display: flex; gap: 10px; }
+    .modal-btn { flex: 1; padding: 13px; border: none; border-radius: 12px; font-size: 14px; font-weight: 700; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.25s; }
+    .modal-btn.primary { background: linear-gradient(135deg, #6366f1, #a855f7); color: white; box-shadow: 0 4px 16px rgba(99,102,241,0.4); }
+    .modal-btn.primary:hover { transform: translateY(-2px); filter: brightness(1.1); }
+    .modal-btn.cyan { background: linear-gradient(135deg, #06b6d4, #3b82f6); color: white; box-shadow: 0 4px 16px rgba(6,182,212,0.4); }
+    .modal-btn.cyan:hover { transform: translateY(-2px); filter: brightness(1.1); }
+    .modal-btn.cancel { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.5); border: 1px solid rgba(255,255,255,0.1); }
+    .modal-btn.cancel:hover { background: rgba(255,255,255,0.1); }
+    .modal-msg { padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 500; margin-bottom: 12px; display: none; }
+    .modal-msg.error { background: rgba(239,68,68,0.1); color: #fca5a5; border: 1px solid rgba(239,68,68,0.2); }
+    .modal-msg.success { background: rgba(34,197,94,0.1); color: #86efac; border: 1px solid rgba(34,197,94,0.2); }
+    .code-result { background: rgba(168,85,247,0.1); border: 1px dashed rgba(168,85,247,0.4); border-radius: 14px; padding: 20px; text-align: center; margin-bottom: 16px; display: none; }
+    .code-result p { color: rgba(255,255,255,0.4); font-size: 11px; margin-bottom: 8px; letter-spacing: 1px; text-transform: uppercase; }
+    .code-result .code { font-size: 36px; font-weight: 900; color: #a855f7; letter-spacing: 8px; font-family: monospace; text-shadow: 0 0 20px rgba(168,85,247,0.5); }
+
+    .ghost { position: fixed; font-size: 40px; opacity: 0.15; animation: floatGhost 8s ease-in-out infinite; z-index: 0; pointer-events: none; }
+    .ghost:nth-child(1) { top: 20%; left: 10%; animation-delay: 0s; }
+    .ghost:nth-child(2) { top: 60%; right: 15%; animation-delay: 2s; }
+    .ghost:nth-child(3) { bottom: 20%; left: 20%; animation-delay: 4s; }
+    @keyframes floatGhost { 0%,100% { transform: translateY(0) rotate(0deg); } 25% { transform: translateY(-20px) rotate(5deg); } 75% { transform: translateY(-15px) rotate(-5deg); } }
+
+    @media (max-width: 640px) { .action-cards { grid-template-columns: 1fr; } .welcome-title { font-size: 42px; } header { padding: 16px 20px; } }
+  </style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="grid"></div>
+<div class="ghost">👻</div>
+<div class="ghost">👻</div>
+<div class="ghost">👻</div>
+
+<div class="overlay" id="overlay" onclick="closeSettings()"></div>
+
+<header>
+  <div class="logo">
+    <span class="logo-icon">👻</span>
+    <span>Ghoste Chat</span>
+  </div>
+  <div class="nav-menu">
+    <div class="settings-btn" onclick="toggleSettings()" title="Settings">⚙️</div>
+  </div>
+</header>
+
+<!-- Settings Sidebar -->
+<div class="settings-sidebar" id="settingsSidebar">
+  <div class="settings-header">
+    <h3>⚙️ Settings</h3>
+    <div class="close-btn" onclick="closeSettings()">✕</div>
+  </div>
+  <div class="settings-body">
+    <div class="user-profile-card">
+      <div class="profile-avatar" id="profileAvatar">G</div>
+      <div class="profile-info">
+        <div class="name" id="profileName">Loading...</div>
+        <div class="sub">Tap Account Settings to edit</div>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-section-title">Account</div>
+      <div class="settings-option" onclick="goToSettings('account')">
+        <span class="icon">👤</span><span class="label">Account Settings</span><span class="arrow">›</span>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-section-title">Chat</div>
+      <div class="settings-option" onclick="goToSettings('chat')">
+        <span class="icon">💬</span><span class="label">Chat Settings</span><span class="arrow">›</span>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-section-title">Privacy</div>
+      <div class="settings-option" onclick="goToSettings('privacy')">
+        <span class="icon">🔒</span><span class="label">Privacy Settings</span><span class="arrow">›</span>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-section-title">Notifications</div>
+      <div class="settings-option" onclick="goToSettings('notifications')">
+        <span class="icon">🔔</span><span class="label">Notification Settings</span><span class="arrow">›</span>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-section-title">Appearance</div>
+      <div class="settings-option" onclick="goToSettings('theme')">
+        <span class="icon">🌑</span><span class="label">Theme & Appearance</span><span class="arrow">›</span>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-section-title">Security</div>
+      <div class="settings-option" onclick="goToSettings('security')">
+        <span class="icon">🛡️</span><span class="label">Security Settings</span><span class="arrow">›</span>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-option logout" onclick="logout()">
+        <span class="icon">🚪</span><span class="label">Logout</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="main-content">
+  <div class="welcome-container">
+    <h1 class="welcome-title">Welcome Back! 👻</h1>
+    <p class="welcome-subtitle" id="welcomeMsg">Ready to chat? Create or join a room below</p>
+    <div class="action-cards">
+      <div class="action-card create" onclick="openCreateModal()">
+        <span class="card-icon-big">🎮</span>
+        <div class="card-title">Create Room</div>
+        <div class="card-desc">Start a new private chat room and invite friends with a code</div>
+        <div class="card-badge">➕ New Room</div>
+      </div>
+      <div class="action-card join" onclick="openJoinModal()">
+        <span class="card-icon-big">🔗</span>
+        <div class="card-title">Join Room</div>
+        <div class="card-desc">Enter a 6-digit room code to join an existing chat room</div>
+        <div class="card-badge">🚀 Join Now</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Create Room Modal -->
+<div class="modal-overlay" id="createModal">
+  <div class="modal">
+    <h3>🎮 Create Room</h3>
+    <div class="modal-msg" id="createMsg"></div>
+    <div class="code-result" id="codeResult">
+      <p>Share this code with friends</p>
+      <div class="code" id="generatedCode">------</div>
+    </div>
+    <input class="modal-input" id="roomNameInput" placeholder="Enter room name..." onkeypress="if(event.key==='Enter') createRoom()">
+    <div class="modal-btns">
+      <button class="modal-btn cancel" onclick="closeModals()">Cancel</button>
+      <button class="modal-btn primary" id="createBtn" onclick="createRoom()">🚀 Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- Join Room Modal -->
+<div class="modal-overlay" id="joinModal">
+  <div class="modal">
+    <h3>🔗 Join Room</h3>
+    <div class="modal-msg" id="joinMsg"></div>
+    <input class="modal-input" id="joinCodeInput" placeholder="Enter 6-digit code..." maxlength="6" style="letter-spacing:6px;font-size:20px;font-weight:800;text-align:center;" onkeypress="if(event.key==='Enter') joinRoom()">
+    <div class="modal-btns">
+      <button class="modal-btn cancel" onclick="closeModals()">Cancel</button>
+      <button class="modal-btn cyan" onclick="joinRoom()">🎯 Join</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const username = localStorage.getItem("username");
+  if(!username) window.location.href = "/";
+  document.getElementById("profileName").textContent = username;
+  document.getElementById("profileAvatar").textContent = username.charAt(0).toUpperCase();
+  document.getElementById("welcomeMsg").textContent = `Hey ${username}! Ready to chat? 👋`;
+
+  function toggleSettings() {
+    document.getElementById("settingsSidebar").classList.toggle("open");
+    document.getElementById("overlay").classList.toggle("show");
+  }
+  function closeSettings() {
+    document.getElementById("settingsSidebar").classList.remove("open");
+    document.getElementById("overlay").classList.remove("show");
+  }
+
+  function goToSettings(section) {
+    closeSettings();
+    window.location.href = "/settings?section=" + section;
+  }
+
+  function openCreateModal() {
+    document.getElementById("createModal").classList.add("show");
+    document.getElementById("roomNameInput").style.display = "block";
+    document.getElementById("createBtn").style.display = "block";
+    document.getElementById("codeResult").style.display = "none";
+    document.getElementById("createMsg").style.display = "none";
+    setTimeout(() => document.getElementById("roomNameInput").focus(), 100);
+  }
+
+  function openJoinModal() {
+    document.getElementById("joinModal").classList.add("show");
+    document.getElementById("joinMsg").style.display = "none";
+    setTimeout(() => document.getElementById("joinCodeInput").focus(), 100);
+  }
+
+  function closeModals() {
+    document.querySelectorAll(".modal-overlay").forEach(m => m.classList.remove("show"));
+    document.getElementById("roomNameInput").value = "";
+    document.getElementById("joinCodeInput").value = "";
+  }
+
+  // Close modal on overlay click
+  document.querySelectorAll(".modal-overlay").forEach(m => {
+    m.addEventListener("click", (e) => { if(e.target === m) closeModals(); });
+  });
+
+  function showModalMsg(id, msg, type) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.className = "modal-msg " + type;
+    el.style.display = "block";
+  }
+
+  async function createRoom() {
+    const name = document.getElementById("roomNameInput").value.trim();
+    if(!name) return showModalMsg("createMsg", "Room name is required!", "error");
+    const res = await fetch("/create-room", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({name, owner:username}) });
+    const data = await res.json();
+    if(data.success) {
+      document.getElementById("generatedCode").textContent = data.code;
+      document.getElementById("codeResult").style.display = "block";
+      document.getElementById("roomNameInput").style.display = "none";
+      document.getElementById("createBtn").textContent = "Enter Room →";
+      document.getElementById("createBtn").onclick = () => {
+        localStorage.setItem("currentRoom", data.code);
+        localStorage.setItem("currentRoomName", data.name || name);
+        window.location.href = "/chat";
+      };
+      showModalMsg("createMsg", "Room created! Share the code 🎉", "success");
+    } else showModalMsg("createMsg", data.msg, "error");
+  }
+
+  async function joinRoom() {
+    const code = document.getElementById("joinCodeInput").value.trim();
+    if(!code || code.length !== 6) return showModalMsg("joinMsg", "Enter a valid 6-digit code!", "error");
+    const res = await fetch("/join-room", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({code}) });
+    const data = await res.json();
+    if(data.success) {
+      localStorage.setItem("currentRoom", code);
+      localStorage.setItem("currentRoomName", data.room?.name || code);
+      showModalMsg("joinMsg", "Joining room... 🚀", "success");
+      setTimeout(() => window.location.href = "/chat", 700);
+    } else showModalMsg("joinMsg", data.msg, "error");
+  }
+
+  function logout() {
+    localStorage.clear();
+    window.location.href = "/";
+  }
+</script>
+</body>
+</html>

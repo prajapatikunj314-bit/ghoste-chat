@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #050510; min-height: 100vh; }
+    .bg { position: fixed; inset: 0; z-index: 0; background: radial-gradient(ellipse 60% 40% at 20% 20%, rgba(99,102,241,0.12) 0%, transparent 60%); }
+    header { position: relative; z-index: 10; display: flex; align-items: center; gap: 12px; padding: 16px 24px; background: rgba(5,5,16,0.9); border-bottom: 1px solid rgba(255,255,255,0.06); backdrop-filter: blur(20px); }
+    .back-btn { width: 40px; height: 40px; background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #a5b4fc; font-size: 18px; transition: all 0.25s; }
+    .back-btn:hover { background: rgba(99,102,241,0.2); }
+    .header-title { color: white; font-size: 18px; font-weight: 700; }
+    .main { position: relative; z-index: 1; display: flex; min-height: calc(100vh - 72px); }
+    .sidebar { width: 260px; background: rgba(255,255,255,0.02); border-right: 1px solid rgba(255,255,255,0.05); padding: 20px 0; }
+    .nav-item { padding: 12px 24px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 12px; color: rgba(255,255,255,0.5); font-size: 14px; font-weight: 500; }
+    .nav-item:hover { background: rgba(255,255,255,0.03); color: rgba(255,255,255,0.8); }
+    .nav-item.active { background: rgba(99,102,241,0.1); color: #a5b4fc; border-right: 2px solid #6366f1; }
+    .content { flex: 1; padding: 32px; overflow-y: auto; max-width: 800px; }
+    .section { display: none; }
+    .section.active { display: block; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .section-title { font-size: 24px; font-weight: 800; color: white; margin-bottom: 8px; }
+    .section-desc { color: rgba(255,255,255,0.4); font-size: 14px; margin-bottom: 32px; }
+    .setting-group { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; padding: 24px; margin-bottom: 20px; }
+    .group-title { font-size: 16px; font-weight: 700; color: white; margin-bottom: 16px; }
+    .setting-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.03); }
+    .setting-item:last-child { border-bottom: none; }
+    .setting-info { flex: 1; }
+    .setting-label { color: rgba(255,255,255,0.9); font-size: 14px; font-weight: 500; }
+    .setting-desc { color: rgba(255,255,255,0.35); font-size: 12px; margin-top: 2px; }
+    .toggle { width: 44px; height: 24px; background: rgba(255,255,255,0.1); border-radius: 12px; position: relative; cursor: pointer; transition: all 0.25s; }
+    .toggle.on { background: linear-gradient(135deg, #6366f1, #a855f7); }
+    .toggle-knob { width: 20px; height: 20px; background: white; border-radius: 50%; position: absolute; top: 2px; left: 2px; transition: all 0.25s; }
+    .toggle.on .toggle-knob { left: 22px; }
+    .input-field { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 10px 12px; color: white; font-size: 14px; font-family: 'Inter', sans-serif; outline: none; transition: all 0.25s; width: 100%; max-width: 300px; }
+    .input-field:focus { border-color: rgba(99,102,241,0.5); background: rgba(99,102,241,0.08); }
+    .btn { padding: 10px 20px; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.25s; }
+    .btn-primary { background: linear-gradient(135deg, #6366f1, #a855f7); color: white; }
+    .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.1); }
+    .msg-box { padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; font-size: 13px; font-weight: 500; display: none; }
+    .msg-box.success { background: rgba(34,197,94,0.1); color: #86efac; border: 1px solid rgba(34,197,94,0.2); }
+    .msg-box.error { background: rgba(239,68,68,0.1); color: #fca5a5; border: 1px solid rgba(239,68,68,0.2); }
+    .password-form { display: grid; gap: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-label { color: rgba(255,255,255,0.6); font-size: 12px; font-weight: 600; }
+    select.input-field { cursor: pointer; }
+    @media (max-width: 768px) { .main { flex-direction: column; } .sidebar { width: 100%; } }
+  </style>
+</head>
+<body>
+<div class="bg"></div>
+
+<header>
+  <div class="back-btn" onclick="goBack()">←</div>
+  <div class="header-title">Settings</div>
+</header>
+
+<div class="main">
+  <div class="sidebar">
+    <div class="nav-item active" onclick="showSection('account')">👤 Account</div>
+    <div class="nav-item" onclick="showSection('chat')">💬 Chat</div>
+    <div class="nav-item" onclick="showSection('privacy')">🔒 Privacy</div>
+    <div class="nav-item" onclick="showSection('notifications')">🔔 Notifications</div>
+    <div class="nav-item" onclick="showSection('theme')">🌑 Theme</div>
+    <div class="nav-item" onclick="showSection('security')">🛡️ Security</div>
+  </div>
+
+  <div class="content">
+    <div class="section active" id="account">
+      <div class="section-title">👤 Account Settings</div>
+      <div class="section-desc">Manage your profile and account</div>
+      <div class="msg-box" id="accountMsg"></div>
+      
+      <div class="setting-group">
+        <div class="group-title">Profile</div>
+        <div class="setting-item">
+          <div class="setting-info"><div class="setting-label">Username</div></div>
+          <input class="input-field" id="usernameField" placeholder="Username">
+        </div>
+        <div class="setting-item">
+          <div class="setting-info"><div class="setting-label">Bio</div></div>
+          <input class="input-field" id="bioField" placeholder="Bio">
+        </div>
+        <div class="setting-item">
+          <div class="setting-info"><div class="setting-label">Phone</div></div>
+          <input class="input-field" id="phoneField" placeholder="Phone">
+        </div>
+        <div class="setting-item">
+          <div class="setting-info"><div class="setting-label">Email</div></div>
+          <input class="input-field" id="emailField" placeholder="Email">
+        </div>
+        <div style="text-align: right; margin-top: 16px;">
+          <button class="btn btn-primary" onclick="updateAccount()">💾 Save</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="group-title">🔐 Change Password</div>
+        <div class="password-form">
+          <div class="form-group">
+            <label class="form-label">Current Password</label>
+            <input type="password" class="input-field" id="oldPassword" placeholder="Current password">
+          </div>
+          <div class="form-group">
+            <label class="form-label">New Password</label>
+            <input type="password" class="input-field" id="newPassword" placeholder="New password">
+          </div>
+          <button class="btn btn-primary" onclick="changePassword()">🔑 Change</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="chat">
+      <div class="section-title">💬 Chat Settings</div>
+      <div class="section-desc">Customize chat experience</div>
+      
+      <div class="setting-group">
+        <div class="group-title">Messages</div>
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-label">Enter to Send</div>
+            <div class="setting-desc">Press Enter to send</div>
+          </div>
+          <div class="toggle on" id="enterToSend" onclick="toggleSetting('enterToSend')"><div class="toggle-knob"></div></div>
+        </div>
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-label">Read Receipts</div>
+            <div class="setting-desc">Show when messages are read</div>
+          </div>
+          <div class="toggle on" id="readReceipts" onclick="toggleSetting('readReceipts')"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="group-title">Appearance</div>
+        <div class="setting-item">
+          <div class="setting-info"><div class="setting-label">Chat Wallpaper</div></div>
+          <select class="input-field" id="chatWallpaper" onchange="updateSetting('chatWallpaper', this.value)">
+            <option value="default">Default</option>
+            <option value="dark">Dark</option>
+            <option value="neon">Neon</option>
+            <option value="space">Space</option>
+          </select>
+        </div>
+        <div class="setting-item">
+          <div class="setting-info"><div class="setting-label">Bubble Style</div></div>
+          <select class="input-field" id="bubbleStyle" onchange="updateSetting('bubbleStyle', this.value)">
+            <option value="rounded">Rounded</option>
+            <option value="square">Square</option>
+            <option value="minimal">Minimal</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="privacy">
+      <div class="section-title">🔒 Privacy</div>
+      <div class="section-desc">Control your privacy</div>
+      
+      <div class="setting-group">
+        <div class="group-title">Visibility</div>
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-label">Hide Last Seen</div>
+            <div class="setting-desc">Don't show last online time</div>
+          </div>
+          <div class="toggle" id="lastSeenHidden" onclick="toggleSetting('lastSeenHidden')"><div class="toggle-knob"></div></div>
+        </div>
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-label">Hide Online Status</div>
+            <div class="setting-desc">Don't show online status</div>
+          </div>
+          <div class="toggle" id="onlineHidden" onclick="toggleSetting('onlineHidden')"><div class="toggle-knob"></div></div>
+        </div>
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-label">Screenshot Protection</div>
+            <div class="setting-desc">Prevent screenshots</div>
+          </div>
+          <div class="toggle" id="screenshotProtection" onclick="toggleSetting('screenshotProtection')"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="notifications">
+      <div class="section-title">🔔 Notifications</div>
+      <div class="section-desc">Manage notifications</div>
+      
+      <div class="setting-group">
+        <div class="group-title">Sound & Alerts</div>
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-label">Message Sound</div>
+            <div class="setting-desc">Play sound for messages</div>
+          </div>
+          <div class="toggle on" id="messageSound" onclick="toggleSetting('messageSound')"><div class="toggle-knob"></div></div>
+        </div>
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-label">Vibration</div>
+            <div class="setting-desc">Vibrate on messages</div>
+          </div>
+          <div class="toggle on" id="vibration" onclick="toggleSetting('vibration')"><div class="toggle-knob"></div></div>
+        </div>
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-label">Popup Notifications</div>
+            <div class="setting-desc">Show popup alerts</div>
+          </div>
+          <div class="toggle on" id="popupNotification" onclick="toggleSetting('popupNotification')"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="theme">
+      <div class="section-title">🌑 Theme</div>
+      <div class="section-desc">Customize appearance</div>
+      
+      <div class="setting-group">
+        <div class="group-title">Theme Mode</div>
+        <div class="setting-item">
+          <div class="setting-info"><div class="setting-label">Theme</div></div>
+          <select class="input-field" id="themeSelect" onchange="updateSetting('theme', this.value)">
+            <option value="dark">Dark</option>
+            <option value="neon">Neon</option>
+            <option value="amoled">AMOLED</option>
+          </select>
+        </div>
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-label">Animation Effects</div>
+            <div class="setting-desc">Enable animations</div>
+          </div>
+          <div class="toggle on" id="animationEffects" onclick="toggleSetting('animationEffects')"><div class="toggle-knob"></div></div>
+        </div>
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-label">AMOLED Mode</div>
+            <div class="setting-desc">Pure black background</div>
+          </div>
+          <div class="toggle" id="amoledMode" onclick="toggleSetting('amoledMode')"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="security">
+      <div class="section-title">🛡️ Security</div>
+      <div class="section-desc">Protect your account</div>
+      
+      <div class="setting-group">
+        <div class="group-title">App Security</div>
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-label">App Lock</div>
+            <div class="setting-desc">Require auth to open</div>
+          </div>
+          <div class="toggle" id="appLock" onclick="toggleSetting('appLock')"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="group-title">Encryption</div>
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-label">End-to-End Encryption</div>
+            <div class="setting-desc">Messages encrypted</div>
+          </div>
+          <div style="color: #4ade80; font-size: 12px; font-weight: 600;">✅ ENABLED</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const token = localStorage.getItem("token");
+  if(!token) window.location.href = "/";
+
+  let settings = JSON.parse(localStorage.getItem("settings") || "{}");
+  
+  function goBack() { window.location.href = "/dashboard"; }
+
+  function showSection(section) {
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+    document.getElementById(section).classList.add("active");
+    event.target.classList.add("active");
+    if(section === "account") loadAccountInfo();
+  }
+
+  function toggleSetting(key) {
+    const toggle = document.getElementById(key);
+    const isOn = toggle.classList.contains("on");
+    toggle.classList.toggle("on", !isOn);
+    settings[key] = !isOn;
+    saveSettings();
+  }
+
+  function updateSetting(key, value) {
+    settings[key] = value;
+    saveSettings();
+  }
+
+  async function saveSettings() {
+    try {
+      const res = await fetch("/update-settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+        body: JSON.stringify(settings)
+      });
+      const data = await res.json();
+      if(data.success) localStorage.setItem("settings", JSON.stringify(data.settings));
+    } catch {}
+  }
+
+  async function loadAccountInfo() {
+    try {
+      const res = await fetch("/account", { headers: { "Authorization": "Bearer " + token } });
+      const data = await res.json();
+      if(data.success) {
+        document.getElementById("usernameField").value = data.user.username || "";
+        document.getElementById("bioField").value = data.user.bio || "";
+        document.getElementById("phoneField").value = data.user.phone || "";
+        document.getElementById("emailField").value = data.user.email || "";
+      }
+    } catch {}
+  }
+
+  async function updateAccount() {
+    const username = document.getElementById("usernameField").value.trim();
+    const bio = document.getElementById("bioField").value.trim();
+    const phone = document.getElementById("phoneField").value.trim();
+    const email = document.getElementById("emailField").value.trim();
+    
+    try {
+      const res = await fetch("/update-account", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+        body: JSON.stringify({ username, bio, phone, email })
+      });
+      const data = await res.json();
+      showMsg("accountMsg", data.msg, data.success ? "success" : "error");
+      if(data.success && data.token) {
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("username", data.username);
+      }
+    } catch { showMsg("accountMsg", "Update failed", "error"); }
+  }
+
+  async function changePassword() {
+    const oldPassword = document.getElementById("oldPassword").value;
+    const newPassword = document.getElementById("newPassword").value;
+    if(!oldPassword || !newPassword) return showMsg("accountMsg", "Fill both fields", "error");
+    
+    try {
+      const res = await fetch("/change-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+        body: JSON.stringify({ oldPassword, newPassword })
+      });
+      const data = await res.json();
+      showMsg("accountMsg", data.msg, data.success ? "success" : "error");
+      if(data.success) {
+        document.getElementById("oldPassword").value = "";
+        document.getElementById("newPassword").value = "";
+      }
+    } catch { showMsg("accountMsg", "Failed", "error"); }
+  }
+
+  function showMsg(id, msg, type) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.className = "msg-box " + type;
+    el.style.display = "block";
+    setTimeout(() => el.style.display = "none", 3000);
+  }
+
+  Object.keys(settings).forEach(key => {
+    const el = document.getElementById(key);
+    if(el && el.classList.contains("toggle")) el.classList.toggle("on", settings[key]);
+    else if(el && el.tagName === "SELECT") el.value = settings[key] || el.options[0].value;
+  });
+
+  const params = new URLSearchParams(window.location.search);
+  const section = params.get("section");
+  if(section) {
+    document.querySelectorAll(".nav-item").forEach((n, i) => {
+      if(n.textContent.toLowerCase().includes(section)) {
+        showSection(section);
+        n.classList.add("active");
+      }
+    });
+  }
+</script>
+</body>
+</html>

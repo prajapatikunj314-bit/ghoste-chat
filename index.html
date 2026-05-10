@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ghoste Chat - Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #050510; min-height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+    .bg { position: fixed; inset: 0; z-index: 0; background: radial-gradient(ellipse 80% 60% at 20% 20%, rgba(99,102,241,0.18) 0%, transparent 60%), radial-gradient(ellipse 60% 50% at 80% 80%, rgba(168,85,247,0.15) 0%, transparent 60%); animation: bgShift 8s ease-in-out infinite alternate; }
+    @keyframes bgShift { 0% { filter: hue-rotate(0deg); } 100% { filter: hue-rotate(30deg); } }
+    .orb { position: fixed; border-radius: 50%; filter: blur(80px); opacity: 0.25; animation: orbFloat linear infinite; pointer-events: none; }
+    @keyframes orbFloat { 0% { transform: translateY(110vh) scale(0.8); opacity: 0; } 10% { opacity: 0.25; } 90% { opacity: 0.25; } 100% { transform: translateY(-20vh) scale(1.2); opacity: 0; } }
+    .grid { position: fixed; inset: 0; background-image: linear-gradient(rgba(99,102,241,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(99,102,241,0.04) 1px, transparent 1px); background-size: 60px 60px; z-index: 0; }
+    .card { position: relative; z-index: 1; width: 440px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 28px; padding: 44px 40px; backdrop-filter: blur(40px); box-shadow: 0 0 0 1px rgba(99,102,241,0.1), 0 20px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08); }
+    .logo { text-align: center; margin-bottom: 32px; }
+    .logo-icon { width: 64px; height: 64px; background: linear-gradient(135deg, #6366f1, #a855f7); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 16px; box-shadow: 0 8px 32px rgba(99,102,241,0.4); animation: logoPulse 3s ease-in-out infinite; }
+    @keyframes logoPulse { 0%,100% { box-shadow: 0 8px 32px rgba(99,102,241,0.4); } 50% { box-shadow: 0 8px 48px rgba(168,85,247,0.6); } }
+    .logo h1 { font-size: 28px; font-weight: 900; background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.7) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: 3px; }
+    .logo p { color: rgba(255,255,255,0.35); font-size: 12px; margin-top: 6px; letter-spacing: 1px; }
+    .tabs { display: flex; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; padding: 4px; margin-bottom: 28px; gap: 4px; }
+    .tab { flex: 1; padding: 10px; text-align: center; color: rgba(255,255,255,0.35); cursor: pointer; border-radius: 10px; font-size: 13px; font-weight: 600; transition: all 0.25s; letter-spacing: 0.5px; }
+    .tab.active { background: linear-gradient(135deg, #6366f1, #a855f7); color: white; box-shadow: 0 4px 16px rgba(99,102,241,0.45); }
+    .form-group { margin-bottom: 16px; }
+    label { display: block; color: rgba(255,255,255,0.45); font-size: 11px; font-weight: 600; margin-bottom: 8px; letter-spacing: 1.2px; text-transform: uppercase; }
+    .input-wrap { position: relative; }
+    .input-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 16px; opacity: 0.4; }
+    input { width: 100%; padding: 13px 16px 13px 42px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; color: white; font-size: 14px; font-family: 'Inter', sans-serif; outline: none; transition: all 0.25s; }
+    input:focus { border-color: rgba(99,102,241,0.6); background: rgba(99,102,241,0.08); box-shadow: 0 0 0 3px rgba(99,102,241,0.12); }
+    input::placeholder { color: rgba(255,255,255,0.2); }
+    .btn { width: 100%; padding: 14px; border: none; border-radius: 12px; background: linear-gradient(135deg, #6366f1, #a855f7); color: white; font-size: 14px; font-weight: 700; font-family: 'Inter', sans-serif; cursor: pointer; margin-top: 8px; transition: all 0.25s; letter-spacing: 1px; box-shadow: 0 4px 20px rgba(99,102,241,0.4); position: relative; overflow: hidden; }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(99,102,241,0.55); filter: brightness(1.1); }
+    .btn:active { transform: translateY(0); }
+    .btn-ghost { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); box-shadow: none; }
+    .btn-ghost:hover { background: rgba(255,255,255,0.1); box-shadow: none; }
+    .forgot-link { text-align: right; margin-top: -8px; margin-bottom: 12px; }
+    .forgot-link a { color: rgba(168,85,247,0.8); font-size: 12px; cursor: pointer; text-decoration: none; transition: color 0.2s; }
+    .forgot-link a:hover { color: #a855f7; }
+    .msg-box { margin-top: 14px; padding: 12px 14px; border-radius: 10px; text-align: center; font-size: 13px; font-weight: 500; display: none; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+    .msg-box.error { background: rgba(239,68,68,0.1); color: #fca5a5; border: 1px solid rgba(239,68,68,0.25); }
+    .msg-box.success { background: rgba(34,197,94,0.1); color: #86efac; border: 1px solid rgba(34,197,94,0.25); }
+    .form-panel { display: none; animation: slideUp 0.3s ease; }
+    .form-panel.active { display: block; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .bottom-text { text-align: center; margin-top: 20px; color: rgba(255,255,255,0.2); font-size: 11px; }
+    .reset-token-box { background: rgba(168,85,247,0.1); border: 1px solid rgba(168,85,247,0.3); border-radius: 12px; padding: 16px; text-align: center; margin: 12px 0; }
+    .reset-token-box .token { font-size: 28px; font-weight: 900; color: #a855f7; letter-spacing: 6px; font-family: monospace; }
+    .reset-token-box p { color: rgba(255,255,255,0.4); font-size: 11px; margin-bottom: 8px; }
+    @media (max-width: 480px) { .card { width: 95vw; padding: 32px 24px; } }
+  </style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="grid"></div>
+<div id="orbs"></div>
+
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">👻</div>
+    <h1>GHOSTE CHAT</h1>
+    <p>WHERE CONVERSATIONS DISAPPEAR</p>
+  </div>
+
+  <!-- Main tabs -->
+  <div class="tabs" id="mainTabs">
+    <div class="tab active" onclick="switchTab('login')">Sign In</div>
+    <div class="tab" onclick="switchTab('register')">Sign Up</div>
+  </div>
+
+  <!-- Login Form -->
+  <div class="form-panel active" id="loginForm">
+    <div class="form-group">
+      <label>Email / Mobile</label>
+      <div class="input-wrap">
+        <span class="input-icon">📧</span>
+        <input type="text" id="loginId" placeholder="Enter email or mobile" onkeypress="if(event.key==='Enter') login()">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <div class="input-wrap">
+        <span class="input-icon">🔒</span>
+        <input type="password" id="loginPass" placeholder="Enter password" onkeypress="if(event.key==='Enter') login()">
+      </div>
+    </div>
+    <div class="forgot-link"><a onclick="switchTab('forgot')">Forgot Password?</a></div>
+    <button class="btn" onclick="login()">🚀 Sign In</button>
+  </div>
+
+  <!-- Register Form -->
+  <div class="form-panel" id="registerForm">
+    <div class="form-group">
+      <label>Username</label>
+      <div class="input-wrap">
+        <span class="input-icon">🎮</span>
+        <input type="text" id="regName" placeholder="Choose a username">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Email / Mobile</label>
+      <div class="input-wrap">
+        <span class="input-icon">📧</span>
+        <input type="text" id="regId" placeholder="Enter email or mobile">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <div class="input-wrap">
+        <span class="input-icon">🔒</span>
+        <input type="password" id="regPass" placeholder="Create password">
+      </div>
+    </div>
+    <button class="btn" onclick="register()">✨ Create Account</button>
+  </div>
+
+  <!-- Forgot Password Form -->
+  <div class="form-panel" id="forgotForm">
+    <div class="form-group">
+      <label>Email / Mobile</label>
+      <div class="input-wrap">
+        <span class="input-icon">📧</span>
+        <input type="text" id="forgotId" placeholder="Enter your email or mobile">
+      </div>
+    </div>
+    <button class="btn" onclick="forgotPassword()">📨 Get Reset Token</button>
+    <div id="resetTokenBox" style="display:none">
+      <div class="reset-token-box">
+        <p>Your Reset Token (demo - in real app sent via email)</p>
+        <div class="token" id="resetTokenDisplay">------</div>
+      </div>
+      <div class="form-group">
+        <label>Enter Token</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔑</span>
+          <input type="text" id="resetTokenInput" placeholder="Enter token" maxlength="8" style="letter-spacing:4px;font-weight:700;">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>New Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="newPassReset" placeholder="Enter new password">
+        </div>
+      </div>
+      <button class="btn" onclick="resetPassword()">🔐 Reset Password</button>
+    </div>
+    <button class="btn btn-ghost" style="margin-top:10px;" onclick="switchTab('login')">← Back to Login</button>
+  </div>
+
+  <div class="msg-box" id="msgBox"></div>
+  <div class="bottom-text">🔒 Secure & Encrypted · Made with 💜</div>
+</div>
+
+<script>
+  const orbContainer = document.getElementById("orbs");
+  const orbColors = ["#6366f1","#a855f7","#ec4899","#06b6d4","#8b5cf6"];
+  for(let i = 0; i < 8; i++) {
+    const o = document.createElement("div");
+    o.className = "orb";
+    const size = Math.random() * 200 + 100;
+    o.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;background:${orbColors[Math.floor(Math.random()*orbColors.length)]};animation-duration:${Math.random()*20+15}s;animation-delay:-${Math.random()*20}s;`;
+    orbContainer.appendChild(o);
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll(".form-panel").forEach(p => p.classList.remove("active"));
+    document.getElementById(tab + "Form").classList.add("active");
+    document.querySelectorAll(".tab").forEach((t,i) => {
+      t.classList.toggle("active", (tab==="login"&&i===0)||(tab==="register"&&i===1));
+    });
+    document.getElementById("mainTabs").style.display = tab === "forgot" ? "none" : "flex";
+    document.getElementById("msgBox").style.display = "none";
+  }
+
+  function showMsg(msg, type) {
+    const box = document.getElementById("msgBox");
+    box.textContent = msg;
+    box.className = "msg-box " + type;
+    box.style.display = "block";
+  }
+
+  async function register() {
+    const username = document.getElementById("regName").value.trim();
+    const identifier = document.getElementById("regId").value.trim();
+    const password = document.getElementById("regPass").value;
+    if(!username||!identifier||!password) return showMsg("Please fill all fields!", "error");
+    const res = await fetch("/register", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({identifier,password,username}) });
+    const data = await res.json();
+    if(data.success) { showMsg("Account created! Sign in now 🎉", "success"); setTimeout(() => switchTab("login"), 1500); }
+    else showMsg(data.msg, "error");
+  }
+
+  async function login() {
+    const identifier = document.getElementById("loginId").value.trim();
+    const password = document.getElementById("loginPass").value;
+    if(!identifier||!password) return showMsg("Please fill all fields!", "error");
+    const res = await fetch("/login", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({identifier,password}) });
+    const data = await res.json();
+    if(data.success) {
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("username", data.username);
+      if(data.settings) localStorage.setItem("settings", JSON.stringify(data.settings));
+      showMsg("Welcome back, " + data.username + "! 🚀", "success");
+      setTimeout(() => window.location.href = "/dashboard", 900);
+    } else showMsg(data.msg, "error");
+  }
+
+  async function forgotPassword() {
+    const identifier = document.getElementById("forgotId").value.trim();
+    if(!identifier) return showMsg("Enter your email or mobile", "error");
+    const res = await fetch("/forgot-password", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({identifier}) });
+    const data = await res.json();
+    if(data.success) {
+      document.getElementById("resetTokenDisplay").textContent = data.resetToken;
+      document.getElementById("resetTokenBox").style.display = "block";
+      showMsg("Token generated! Enter it below to reset password.", "success");
+    } else showMsg(data.msg, "error");
+  }
+
+  async function resetPassword() {
+    const identifier = document.getElementById("forgotId").value.trim();
+    const resetToken = document.getElementById("resetTokenInput").value.trim();
+    const newPassword = document.getElementById("newPassReset").value;
+    if(!resetToken||!newPassword) return showMsg("Fill all fields", "error");
+    const res = await fetch("/reset-password", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({identifier,resetToken,newPassword}) });
+    const data = await res.json();
+    if(data.success) { showMsg("Password reset! Sign in now 🎉", "success"); setTimeout(() => switchTab("login"), 1500); }
+    else showMsg(data.msg, "error");
+  }
+</script>
+<script>if('serviceWorker' in navigator) navigator.serviceWorker.register('/service-worker.js');</script>
+</body>
+</html>
